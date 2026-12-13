@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agent Office</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/vendor/xterm.css" />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="app">
+    <main class="office">
+      <header class="topbar">
+        <div class="logo">AGENT OFFICE</div>
+        <div class="actions">
+          <button class="btn primary" id="newAgentBtn">+ NEW AGENT</button>
+          <button class="btn" id="newRoomBtn">+ NEW ROOM</button>
+        </div>
+      </header>
+      <div class="stage" id="stage">
+        <canvas id="world" width="512" height="300"></canvas>
+        <div class="tooltip" id="tooltip" hidden></div>
+      </div>
+      <section class="roster" id="roster"></section>
+    </main>
+
+    <aside class="panel" id="panel">
+      <div class="panel-empty" id="panelEmpty">
+        <p>Click a little person to see their terminal.</p>
+        <p class="hint">Need-you spots are inside each room.<br />Finished agents line up in the green DONE lane.</p>
+      </div>
+      <div class="panel-body" id="panelBody" hidden>
+        <div class="panel-head">
+          <div>
+            <div class="pname" id="pName"></div>
+            <div class="pmeta" id="pMeta"></div>
+          </div>
+          <div class="panel-actions">
+            <button class="btn small" id="backBtn" hidden>BACK TO DESK</button>
+            <button class="btn small danger" id="fireBtn">SEND HOME</button>
+          </div>
+        </div>
+        <div class="activity" id="pActivity"></div>
+        <div class="chat" id="chat" hidden>
+          <div class="bubble" id="chatText"></div>
+          <div class="bubble ask">Anything else? Type below to give me more work.</div>
+        </div>
+        <div class="needs-box" id="needsBox" hidden></div>
+        <div class="term" id="term"></div>
+      </div>
+    </aside>
+  </div>
+
+  <dialog id="agentDlg" class="dlg">
+    <form method="dialog" id="agentForm">
+      <h2>NEW AGENT</h2>
+      <div class="brains" id="brainPick">
+        <label class="brain claude"><input type="radio" name="brain" value="claude" checked /><span>CLAUDE</span></label>
+        <label class="brain codex"><input type="radio" name="brain" value="codex" /><span>CHATGPT</span></label>
+      </div>
+      <label>Room <select name="roomId" id="roomSelect"></select></label>
+      <label>Name (optional) <input name="name" maxlength="16" placeholder="Pip" /></label>
+      <label>Task <textarea name="task" rows="4" placeholder="What should they work on?"></textarea></label>
+      <div class="row"><button value="cancel" class="btn">CANCEL</button><button value="ok" class="btn primary">HIRE</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="roomDlg" class="dlg">
+    <form method="dialog" id="roomForm">
+      <h2>NEW ROOM</h2>
+      <label>Name <input name="name" maxlength="20" required placeholder="Social Media" /></label>
+      <label>Color <input name="color" type="color" value="#a78bfa" /></label>
+      <label>Folder they work in <input name="cwd" placeholder="~/dev/my-project" /></label>
+      <label>Room instructions <textarea name="prompt" rows="4" placeholder="You are in the Social Media room. Draft posts, never publish without asking."></textarea></label>
+      <div class="row"><button value="cancel" class="btn">CANCEL</button><button value="ok" class="btn primary">BUILD</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="bookDlg" class="dlg">
+    <form method="dialog">
+      <h2 id="bookTitle"></h2>
+      <p id="bookBody"></p>
+      <div class="row"><button class="btn primary">CLOSE</button></div>
+    </form>
+  </dialog>
+
+  <script src="/vendor/xterm.js"></script>
+  <script src="/vendor/addon-fit.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

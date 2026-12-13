@@ -1,0 +1,35 @@
+{
+  "name": "agent-office",
+  "displayName": "Agent Office",
+  "description": "A cute 8-bit office where every Claude, ChatGPT, Gemini or Grok terminal is a little person.",
+  "version": "0.9.0",
+  "publisher": "devin-jernigan",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "agentOffice.open",
+        "title": "Agent Office: Open the Office"
+      },
+      {
+        "command": "agentOffice.hire",
+        "title": "Agent Office: Hire an Agent"
+      }
+    ]
+  },
+  "icon": "icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://example.invalid/agent-office"
+  }
+}

@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="{{csp}}" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{css}}" />
+  <title>Agent Office</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="logo"><span class="heart">♥</span> <span id="officeTitle">AGENT OFFICE</span></div>
+    <nav class="office-chips" id="officeChips" aria-label="Offices"></nav>
+    <div class="actions">
+      <button class="btn primary" id="hireBtn">+ HIRE</button>
+      <button class="btn" id="roomBtn">+ ROOM</button>
+      <button class="btn" id="editBtn" title="Rename rooms, change colors, backgrounds, folders and instructions">✎ EDIT ROOMS</button>
+      <button class="btn" id="annBtn" title="Send one prompt to everyone in a room, this office, or every office">📣 ANNOUNCE</button>
+      <button class="btn" id="officeBtn" hidden>+ OFFICE</button>
+      <button class="btn" id="dirBtn" title="Every agent in every office, and what they need">☰ DIRECTORY</button>
+      <button class="btn city" id="cityBtn" title="Zoom out to see every office">▦ CITY</button>
+    </div>
+  </header>
+
+  <div class="main">
+  <aside class="side" id="side">
+      <section class="roster" id="roster"></section>
+      <section class="detail" id="detail" hidden>
+        <div class="dhead">
+          <div>
+            <div class="dname" id="dName"></div>
+            <div class="dmeta" id="dMeta"></div>
+          </div>
+        </div>
+        <label class="move">Office <select id="officeSel"></select></label>
+        <label class="move">Room <select id="moveSel"></select></label>
+        <div class="dact" id="dAct"></div>
+        <div class="needs-box" id="dNeeds" hidden></div>
+        <div class="chat" id="dChat" hidden>
+          <div class="bubble" id="dSummary"></div>
+          <div class="bubble ask">Anything else? Give me more work in my terminal!</div>
+        </div>
+        <div class="drow">
+          <button class="btn primary" id="termBtn">OPEN TERMINAL</button>
+          <button class="btn" id="briefBtn" title="Type this office's context instructions into their terminal">BRIEF</button>
+          <button class="btn primary" id="readBtn" hidden>READ BIG</button>
+          <button class="btn" id="backBtn" hidden>BACK TO DESK</button>
+          <button class="btn danger" id="homeBtn" title="Close this agent and their terminal">CLOSE AGENT ✕</button>
+        </div>
+      </section>
+    </aside>
+  <div class="stage" id="stage">
+      <canvas id="world" width="512" height="300"></canvas>
+      <div class="tooltip" id="tooltip" hidden></div>
+    </div>
+  <aside class="todo" id="todo">
+      <div class="td-head"><span class="td-title">✎ TO-DO</span> <span class="count" id="tdCount"></span><button class="btn small" id="tdClearDone" hidden title="Remove checked-off items">CLEAR DONE</button></div>
+      <div class="td-office" id="tdOffice"></div>
+      <div class="td-add">
+        <textarea id="tdNew" rows="2" placeholder="Write something down… (Enter adds, paste screenshots too)"></textarea>
+        <div class="shots" id="tdNewShots" hidden></div>
+      </div>
+      <div class="td-list" id="tdList"></div>
+    </aside>
+  </div>
+
+
+  <section class="library" id="library" hidden>
+    <div class="lib-head">
+      <div class="lib-title"><span class="book-ico">⚿</span> SECRETS <span class="count" id="secretCount"></span></div>
+      <input class="lib-search" id="libSearch" type="search" placeholder="Find a book or key…" />
+      <button class="mcp-pill" id="mcpPill" title="MCP connections">MCP <b id="mcpCount">…</b></button>
+      <button class="btn small" id="ctxBtn" title="Open this office's OFFICE.md">OFFICE.md</button>
+      <button class="btn small" id="libRefresh" title="Rescan for .md and .env files">↻</button>
+      <button class="btn small" id="libClose" title="Hide the library">✕</button>
+    </div>
+    <div class="lib-note">.env files · values stay hidden until you reveal them</div>
+    <div class="shelf secret" id="secretShelf" tabindex="0" aria-label="Env files, scroll sideways"></div>
+
+    <div class="lib-head">
+      <div class="lib-title"><span class="book-ico">▤</span> LIBRARY <span class="count" id="bookCount"></span></div>
+    </div>
+    <div class="shelf" id="bookShelf" tabindex="0" aria-label="Markdown books, scroll sideways"></div>
+
+    <div class="lib-head journal">
+      <div class="lib-title"><span class="book-ico">✎</span> DAILY JOURNAL <span class="count" id="journalCount"></span></div>
+      <div class="lib-note">written automatically each time someone in this office finishes a task</div>
+    </div>
+    <div class="shelf journal" id="journalShelf" tabindex="0" aria-label="Daily journal, scroll sideways"></div>
+  </section>
+
+
+  <dialog id="hireDlg" class="dlg">
+    <form method="dialog" id="hireForm">
+      <h2>HIRE SOMEONE</h2>
+      <div class="brains">
+        <label class="brain claude"><input type="radio" name="brain" value="claude" checked /><span>✦ CLAUDE</span></label>
+        <label class="brain codex"><input type="radio" name="brain" value="codex" /><span>◎ CHATGPT</span></label>
+        <label class="brain gemini"><input type="radio" name="brain" value="gemini" /><span>✧ GEMINI</span></label>
+        <label class="brain grok"><input type="radio" name="brain" value="grok" /><span>✕ GROK</span></label>
+      </div>
+      <label>Office <select name="officeId" id="hireOffice"></select></label>
+      <label>Room <select name="roomId" id="roomSelect"></select></label>
+      <label>Name (optional) <input name="name" maxlength="16" placeholder="Pip" /></label>
+      <label>Task <textarea name="task" id="hireTask" rows="4" placeholder="What should they work on? Paste screenshots here too. (Or leave blank and tell them in their terminal.)"></textarea></label>
+      <div class="shots" id="hireShots" hidden></div>
+      <div class="row"><button value="cancel" class="btn">CANCEL</button><button value="ok" class="btn primary">HIRE ♥</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="roomDlg" class="dlg">
+    <form method="dialog" id="roomForm">
+      <h2>BUILD A ROOM</h2>
+      <label>Name <input name="name" maxlength="20" required placeholder="Social Media" /></label>
+      <label>Color <input name="color" type="color" value="#b39dff" /></label>
+      <label>Folder they work in
+        <span class="folder"><input name="cwd" id="cwdInput" placeholder="Current workspace" /><button type="button" class="btn small" id="pickFolder">PICK</button></span>
+      </label>
+      <label>Room instructions <textarea name="prompt" rows="4" placeholder="You are in the Social Media room. Draft posts, never publish without asking."></textarea></label>
+      <div class="row"><button value="cancel" class="btn">CANCEL</button><button value="ok" class="btn primary">BUILD</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="officeDlg" class="dlg">
+    <form method="dialog" id="officeForm">
+      <h2>BUILD AN OFFICE</h2>
+      <label>Name <input name="name" maxlength="28" required placeholder="Side Project" /></label>
+      <label>Style <select name="style">
+        <option value="blueprint">Blueprint workshop</option><option value="sherwood">Sherwood lodge</option><option value="home">Cozy home</option>
+        <option value="toybox">Toy box</option><option value="cafe">Cafe</option><option value="neon">Neon studio</option>
+        <option value="lab">Lab</option><option value="terminal">Terminal</option>
+      </select></label>
+      <label>Project folder
+        <span class="folder"><input name="folder" id="officeFolderInput" placeholder="~/dev/my-project" /><button type="button" class="btn small" id="pickOfficeFolder">PICK</button></span>
+      </label>
+      <label>Words that mean this office <input name="keywords" placeholder="game teddy level" /></label>
+      <div class="row"><button value="cancel" class="btn">CANCEL</button><button value="ok" class="btn primary">BUILD</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="bookDlg" class="dlg wide">
+    <form method="dialog">
+      <div class="kind-tag" id="bookKind"></div>
+      <h2 id="bookTitle"></h2>
+      <div class="book-path" id="bookPath"></div>
+      <div id="bookBody"></div>
+      <div class="row">
+        <button type="button" class="btn" id="bookReveal" hidden>REVEAL VALUES</button>
+        <button type="button" class="btn" id="bookOpen">OPEN IN EDITOR</button>
+        <button class="btn primary">CLOSE</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="ansDlg" class="dlg huge">
+    <form method="dialog">
+      <div class="kind-tag" id="ansTag" style="--bc:#ffd27a">PODIUM</div>
+      <h2 id="ansWho"></h2>
+      <div class="ans-state" id="ansState"></div>
+      <div class="book-path" id="ansAsk"></div>
+      <div class="ask-box" id="askBox" hidden>
+        <div class="ask-title" id="askTitle"></div>
+        <div class="ask-note" id="askNote"></div>
+        <pre class="ask-detail" id="askDetail"></pre>
+        <div class="ask-opts" id="askOpts"></div>
+        <div class="ask-hint" id="askHint"></div>
+      </div>
+      <div class="ans-todos" id="ansTodos" hidden></div>
+      <div class="ans-label" id="ansLabel">LAST THING THEY SAID</div>
+      <div class="ans-body" id="ansBody"></div>
+      <div class="cmd-wrap">
+        <div class="cmd-menu" id="cmdMenu" hidden></div>
+        <textarea id="ansReply" class="ans-reply" rows="3" placeholder="Write new instructions here, a /command like /clear, or paste a screenshot. Cmd+Enter sends it."></textarea>
+      </div>
+      <div class="shots" id="ansShots" hidden></div>
+      <div class="row">
+        <button type="button" class="btn" id="ansCopy" title="Copy the whole answer">COPY</button>
+        <button type="button" class="btn" id="ansTerm" title="Open their terminal as a big editor tab">BIG TERMINAL</button>
+        <button type="button" class="btn" id="ansDesk">BACK TO DESK</button>
+        <button type="button" class="btn small danger" id="ansClose" title="Close this agent and their terminal">CLOSE AGENT ✕</button>
+        <button type="button" class="btn small" id="ansCmds" title="See every /command they can run and pick one">/ COMMANDS</button>
+        <button type="button" class="btn small" id="ansClear" title="Start them on a fresh conversation (/clear for Claude, /new for ChatGPT)">/CLEAR</button>
+        <button type="button" class="btn small" id="ansRemote" title="Turn on /remote-control so you can drive this Claude from your phone or claude.ai">/REMOTE</button>
+        <button type="button" class="btn danger" id="ansStop" hidden title="Interrupt them (Esc). Anything typed above goes in as new instructions.">STOP</button>
+        <button type="button" class="btn primary" id="ansSend">SEND ♥</button>
+        <button class="btn">CLOSE</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dirDlg" class="dlg wide">
+    <form method="dialog">
+      <div class="kind-tag" style="--bc:#9fd3ff">DIRECTORY</div>
+      <h2>Who's doing what</h2>
+      <div class="book-path" id="dirSum"></div>
+      <div class="dir-list" id="dirList"></div>
+      <div class="row"><button class="btn primary">CLOSE</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="editDlg" class="dlg wide">
+    <form method="dialog" id="editForm">
+      <div class="kind-tag" style="--bc:#9fd3ff">OFFICE SETTINGS</div>
+      <h2 id="edTitle">EDIT OFFICE</h2>
+      <div class="ed-scroll">
+        <div class="ed-grid">
+          <label>Office name <input id="edName" maxlength="40" /></label>
+          <label>Background <select id="edStyle"></select></label>
+        </div>
+        <label>Project folders <span class="hint">(one per line)</span> <textarea id="edFolders" rows="2" placeholder="~/dev/my-project"></textarea></label>
+        <label>Words that mean this office <span class="hint">(people asking about these walk over here)</span> <input id="edKeywords" placeholder="roof roofing claim" /></label>
+        <div class="ed-head">ROOMS <span class="hint">· drawn in this order</span></div>
+        <div id="edRooms"></div>
+        <button type="button" class="btn small" id="edAddRoom">+ ADD ROOM</button>
+      </div>
+      <label class="check"><input type="checkbox" id="edTell" /> Tell agents already working when their room's instructions change</label>
+      <div class="row">
+        <button type="button" class="btn small" id="edFile" title="Open ~/agent-offices/&lt;office&gt;/office.json. Saving that file updates the office too.">EDIT AS FILE</button>
+        <span class="spacer"></span>
+        <button value="cancel" class="btn">CANCEL</button>
+        <button type="button" class="btn primary" id="edSave">SAVE ♥</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="annDlg" class="dlg wide">
+    <form method="dialog" id="annForm">
+      <div class="kind-tag" style="--bc:#ffd27a">ANNOUNCE</div>
+      <h2>📣 Tell everyone</h2>
+      <div class="ann-scope">
+        <label class="pill"><input type="radio" name="annScope" value="room" /> <span>Room</span> <select id="annRoom"></select></label>
+        <label class="pill"><input type="radio" name="annScope" value="office" /> <span id="annOfficeLbl">This office</span></label>
+        <label class="pill"><input type="radio" name="annScope" value="all" /> <span>Every office</span></label>
+      </div>
+      <div class="ann-who" id="annWho"></div>
+      <div class="ann-presets" id="annPresets"></div>
+      <textarea id="annText" class="ans-reply" rows="5" placeholder="Hey, save all your context into a .md note… (Cmd+Enter sends)"></textarea>
+      <div class="ann-vars">Fill-ins: <code>{name}</code> <code>{office}</code> <code>{room}</code> <code>{notes}</code> <code>{officeMd}</code> <code>{journal}</code> <code>{today}</code></div>
+      <div class="ann-save">
+        <input id="annPresetName" maxlength="40" placeholder="Name this prompt to keep it…" />
+        <button type="button" class="btn small" id="annSave">★ SAVE PROMPT</button>
+        <button type="button" class="btn small" id="annFile" title="Open ~/agent-offices/prompts.json">PROMPTS FILE</button>
+      </div>
+      <div class="row">
+        <button value="cancel" class="btn">CANCEL</button>
+        <button type="button" class="btn primary" id="annSend">SEND 📣</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script nonce="{{nonce}}" src="{{js}}"></script>
+</body>
+</html>
